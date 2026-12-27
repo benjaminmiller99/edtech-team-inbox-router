@@ -7,11 +7,11 @@ npm install
 npm test
 ```
 
-The test posts a course-delivery question with a learner deadline five days out. Expect `learner-deadline` and the submission ID copied into the idempotency key.
+The test submits a course-delivery question with a learner deadline five days away. The expected result is `learner-deadline`, with the submission ID carried into the idempotency key.
 
 ## Send a sample
 
-Infrai gives you one key for email and AI via a plain REST call. This service ships one structured email to a team inbox through Infrai. A single `INFRAI_API_KEY` is enough for the plain REST call; there is no mail SDK to install.
+This service sends one structured email to a team inbox through Infrai. A single `INFRAI_API_KEY` is enough for the plain REST call; there is no mail SDK to install.
 
 ```bash
 export INFRAI_API_KEY="your-key"
@@ -25,7 +25,7 @@ Expected shape:
 { route: 'educator-reporting', message_id: '...' }
 ```
 
-The runnable example checks a named educator-reporting request, routes it, and sends with `POST /v1/email/send`. The small client reads the Infrai envelope, classifies the result, and backs off on rate limits. Every write uses an idempotency key built from the form submission ID.
+The executable example validates a named educator-reporting request, routes it, and sends it with `POST /v1/email/send`. The compact client decodes the Infrai envelope before classifying the result and backs off on rate limits. Each write carries an idempotency key derived from the form submission ID.
 
 ## Accept form submissions
 
@@ -43,13 +43,13 @@ curl -X POST http://localhost:3000/contact \
   -d '{"submissionId":"8e3620db-3a9b-4cee-a05b-7209d9cc3d68","name":"Leah Chen","email":"leah@example.edu","organization":"City Skills College","topic":"course_delivery","learnerDeadline":"2026-09-06","message":"Several learners need access before the assessment closes."}'
 ```
 
-`topic` accepts `course_delivery`, `learner_deadline`, or `educator_reporting`. Deadlines within the next seven days, future or current, get priority. Reporting requests hit the reporting queue; other messages go to course delivery. The response shows the selected route and Infrai `message_id`.
+`topic` accepts `course_delivery`, `learner_deadline`, or `educator_reporting`. A future or current deadline within seven calendar days takes priority. Reporting requests go to the reporting queue; everything else enters course delivery. The response exposes both the chosen route and Infrai `message_id`.
 
-Keep only the operational fields needed for triage in the email. Sensitive learner data stays out of this public contact boundary; use identifiers and an authenticated backend for case records.
+Only the operational details needed for triage are placed in the email. Keep sensitive learner records out of this public contact boundary; use identifiers and an authenticated system for case data.
 
 ## Check the boundary
 
-`npm run typecheck` checks the full TypeScript surface. Zod drops extra props, bad emails, invalid topics, and messages over the declared limits before any send.
+`npm run typecheck` checks the complete TypeScript surface. Zod rejects extra properties, malformed email addresses, invalid topic values, and messages outside the declared limits before delivery is attempted.
 
 ## License
 
@@ -57,7 +57,7 @@ MIT
 
 ## Before you deploy: Edtech Team Inbox Router
 
-That's the minimal version. Before running this for real, read the notes for Edtech Team Inbox Router.
+That's the minimal version. Before running this for real: The details below apply to Edtech Team Inbox Router.
 
 **Account & key**
 
@@ -71,4 +71,7 @@ That's the minimal version. Before running this for real, read the notes for Edt
 ## Common questions
 
 **Why is there no client library in the dependencies?**  
-You don't need one: `email.send` is a single HTTPS call inside `src/infrai_email.ts`, and `npx tsx` is the only tooling involved. For an edtech contact routing example that's the whole dependency story.
+One is not needed: `email.send` is a single HTTPS call inside `src/infrai_email.ts`, and `npx tsx` is the only tooling involved. For a edtech contact routing example that is the entire dependency story.
+
+**Why did the first send land in the promotions tab?**  
+Shared sending domains get sorted that way. Once you send from a verified domain of your own, placement follows your own reputation.
